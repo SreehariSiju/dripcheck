@@ -9,6 +9,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
+      // Precache the pdf.js worker too, so PDF statements open offline.
+      workbox: { globPatterns: ['**/*.{js,mjs,css,html,svg}'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
       manifest: {
         name: 'Dripcheck — find forgotten subscriptions',
         short_name: 'Dripcheck',
@@ -23,5 +25,6 @@ export default defineConfig({
       }
     })
   ],
+  build: { chunkSizeWarningLimit: 600 }, // pdf.js is ~500 kB, loaded only when a PDF is opened
   test: { environment: 'node' }
 });

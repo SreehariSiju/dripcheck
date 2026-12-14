@@ -34,6 +34,12 @@ npm run android   # build + sync + open Android Studio (after `npx cap add andro
 
 ## Architecture
 ```
+src/lib/pdf.ts        PDF → CSV text (then parseStatement). Positioned text → lines → rows
+                      grouped by vertical gaps (Axis: narration wraps above the date;
+                      HDFC: below). Header gives money columns; balances, totals, footers
+                      skipped. PdfPasswordError for locked files. pdfjs-browser.ts lazy-loads
+                      pdf.js + its worker (precached by the PWA, no CDN).
+src/lib/fixtures/     Made-up PDFs copying real layouts; rebuild: python3 scripts/make-pdf-fixtures.py
 src/lib/statement.ts  CSV → Txn[]. Finds the header row after bank preamble, detects
                       columns (Date / Narration / Withdrawal / Deposit / Amount / Dr-Cr),
                       parses dd/mm/yy, dd-MMM-yyyy, ISO dates, lakh commas, Dr/Cr suffixes.
@@ -64,6 +70,10 @@ src/styles.css        Design tokens at top. Light/dark via light-dark().
   of statement data.** If a feature needs a server, discuss with the owner first.
 
 ## Roadmap (do in order unless the owner says otherwise)
+0. **Done (Dec 2026):** PDF import with password prompt, checked on the owner's real Axis
+   statement (568/568 rows, totals match). Real-data fixes: UPI payee field used as the
+   merchant (not the payee's bank), Crunchyroll, Google Play per-amount subscriptions,
+   ₹1–2 mandate checks ignored, unknown merchants need ≥3 charges unless cycle > 150 days.
 1. **Real statements.** Ask the owner for his own exported CSVs (HDFC/SBI/ICICI/Axis/
    Kotak). Fix parsing gaps. Save *anonymised* fixtures under `src/lib/fixtures/` with
    tests. Never commit real account numbers or names.

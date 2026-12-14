@@ -96,3 +96,40 @@ describe('detection on the sample statement', () => {
     expect(s.priceHikes).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe('fixes from a real Axis statement (anonymised)', () => {
+  const d = (m: number, day: number) => new Date(2026, m, day);
+
+  it('reads the UPI payee, not the payee\'s bank (Crunchyroll via Airtel Payments Bank)', () => {
+    expect(identify('UPI/P2M/900000000300/Crunchyro/AIRTEL PA/MANDATE//P2V/').name).toBe('Crunchyroll');
+    expect(identify('UPI/P2M/900000000801/Euronet Services Indi/UPI/AXIS BANK').name).toBe('Euronet');
+    expect(identify('UPI/P2M/900000000802/Google Pl/AXIS BANK/MandateE//P2V/').name).toBe('Google Play');
+    // A gateway as payee: the merchant is further along the line.
+    expect(identify('UPI/P2M/600000000001/Razorpay/UTIB/Netflix/').name).toBe('Netflix');
+    // A real Airtel payee is still Airtel.
+    expect(identify('UPI/P2M/600000000002/AIRTEL PREPAID/UPI/AXIS BANK').name).toBe('Airtel');
+  });
+
+  it('ignores ₹1–2 mandate checks', () => {
+    const txns = [0, 1, 2, 3].map(m => ({ date: d(m, 5), description: 'UPI/P2M/1/Crunchyro/AIRTEL PA/MANDATE//P2V/', amount: 1 }));
+    expect(detectRecurring(txns)).toEqual([]);
+  });
+
+  it('needs three charges from an unknown merchant unless the cycle is long', () => {
+    const two = [d(3, 10), d(6, 10)].map(date => ({ date, description: 'UPI/P2M/1/STUDY CENTRE/UPI/SBI', amount: 1180 }));
+    expect(detectRecurring(two)).toEqual([]);
+    const yearly = [new Date(2025, 3, 10), d(3, 10)].map(date => ({ date, description: 'UPI/P2M/1/DOMAIN HOST/UPI/SBI', amount: 899 }));
+    expect(detectRecurring(yearly).map(r => r.cadence)).toEqual(['yearly']);
+  });
+
+  it('splits several subscriptions billed through Google Play', () => {
+    const gp = (date: Date, amount: number) => ({ date, description: 'UPI/P2M/1/Google Pl/AXIS BANK/MandateE//P2V/', amount });
+    const txns = [
+      ...[7, 8, 9, 10].map(m => gp(d(m, 10), 35)),
+      ...[7, 8, 9, 10].map(m => gp(d(m, 22), 129)),
+      gp(d(8, 3), 249), gp(d(8, 14), 249), gp(d(9, 1), 249) // one-off purchases
+    ];
+    const rec = detectRecurring(txns);
+    expect(rec.map(r => [r.name, r.cadence]).sort()).toEqual([['Google Play · ₹129', 'monthly'], ['Google Play · ₹35', 'monthly']]);
+  });
+});

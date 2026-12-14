@@ -66,7 +66,8 @@ function fitCadence(charges: Txn[]) {
 }
 
 export function detectRecurring(txns: Txn[]): Recurring[] {
-  const debits = txns.filter(t => t.amount > 0);
+  // ₹1–2 debits are mandate checks (often refunded), not charges.
+  const debits = txns.filter(t => t.amount > 2);
   if (!debits.length) return [];
   const end = txns.reduce((m, t) => (t.date > m ? t.date : m), txns[0].date);
 
@@ -82,7 +83,11 @@ export function detectRecurring(txns: Txn[]): Recurring[] {
   for (const [key, g] of byMerchant) {
     const known = g.known;
     const isSub = known ? known.subscription !== false : true;
-    let best: { charges: Txn[]; fit: NonNullable<ReturnType<typeof fitCadence>> } | null = null;
+    type Pick = { charges: Txn[]; fit: NonNullable<ReturnType<typeof fitCadence>> };
+    let best: Pick | null = null;
+    // Apple and Google Play bill many different subscriptions under one name:
+    // every steady amount there is its own subscription.
+    const store: Pick[] = [];
 
     const clusters = clusterByAmount(g.txns);
     const candidates = [...clusters];
@@ -109,12 +114,14 @@ export function detectRecurring(txns: Txn[]): Recurring[] {
         ? (cluster.length >= 3 && fit.score >= 0.6) || (cluster.length === 2 && fit.score === 1)
         : fit.score >= 0.75 && share >= 0.5 &&
           (spread <= 0.05 || stepped) &&
-          (cluster.length >= 3 || spread <= 0.02);
+          // Two charges are enough only for long cycles; for shorter ones it is too thin.
+          (cluster.length >= 3 || (spread <= 0.02 && fit.cad.days > 150));
+      if (ok && known?.via && clusters.includes(cluster)) store.push({ charges: cluster, fit });
       if (ok && (!best || cluster.length > best.charges.length)) best = { charges: cluster, fit };
     }
 
-    if (best) {
-      const { charges, fit } = best;
+    const picks = known?.via && store.length > 1 ? store : best ? [best] : [];
+    for (const { charges, fit } of picks) {
       const last = charges[charges.length - 1];
       const first = charges[0];
       const amount = last.amount;
@@ -125,9 +132,10 @@ export function detectRecurring(txns: Txn[]): Recurring[] {
       const changed = Math.abs(amount - prev) / prev > 0.03;
       const confidence: Recurring['confidence'] =
         charges.length >= 3 && fit.score >= 0.8 ? 'high' : known ? 'high' : 'medium';
+      const many = picks.length > 1;
       out.push({
-        id: key,
-        name: g.name,
+        id: many ? `${key}:${Math.round(charges[0].amount)}` : key,
+        name: many ? `${g.name} · ₹${Math.round(median(charges.map(c => c.amount)))}` : g.name,
         category: known?.category ?? 'Other',
         cadence: fit.cad.c,
         amount,
@@ -142,7 +150,8 @@ export function detectRecurring(txns: Txn[]): Recurring[] {
         isSubscription: isSub,
         via: known?.via
       });
-    } else if (known && isSub) {
+    }
+    if (!picks.length && known && isSub) {
       // A known service seen once: probably yearly or newly started. Shown, not totalled.
       const last = g.txns[g.txns.length - 1];
       out.push({
