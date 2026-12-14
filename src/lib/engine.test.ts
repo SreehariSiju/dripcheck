@@ -133,3 +133,13 @@ describe('fixes from a real Axis statement (anonymised)', () => {
     expect(rec.map(r => [r.name, r.cadence]).sort()).toEqual([['Google Play · ₹129', 'monthly'], ['Google Play · ₹35', 'monthly']]);
   });
 });
+
+describe('hosting config', () => {
+  it('Vercel and Cloudflare send the same security headers', async () => {
+    const { readFileSync } = await import('node:fs');
+    const cf = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8').split('/assets/*')[0];
+    const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+    for (const { key, value } of vercel.headers[0].headers) expect(cf).toContain(`${key}: ${value}`);
+    expect(vercel.headers[0].headers.find((h: { key: string }) => h.key === 'Content-Security-Policy').value).toContain("connect-src 'self'");
+  });
+});
