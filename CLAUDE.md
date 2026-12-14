@@ -74,6 +74,8 @@ src/styles.css        Design tokens at top. Light/dark via light-dark().
    statement (568/568 rows, totals match). Real-data fixes: UPI payee field used as the
    merchant (not the payee's bank), Crunchyroll, Google Play per-amount subscriptions,
    ₹1–2 mandate checks ignored, unknown merchants need ≥3 charges unless cycle > 150 days.
+   Also done: Geist bundled via @fontsource (no Google Fonts), privacy.html (second Vite
+   entry), public/_headers with strict CSP (connect-src 'self'), also used by `npm run preview`.
 1. **Real statements.** Ask the owner for his own exported CSVs (HDFC/SBI/ICICI/Axis/
    Kotak). Fix parsing gaps. Save *anonymised* fixtures under `src/lib/fixtures/` with
    tests. Never commit real account numbers or names.

@@ -377,7 +377,7 @@ function Gauge() {
 
 const Footer = () => (
   <footer className="band foot">
-    <span>Dripcheck · runs entirely on your device</span>
+    <span>Dripcheck · runs entirely on your device · <a href="privacy.html">Privacy</a></span>
     <span className="muted">Not financial advice. Check with the provider before stopping EMIs, SIPs or insurance.</span>
   </footer>
 );
