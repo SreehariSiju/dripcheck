@@ -11,12 +11,49 @@ mandates, card auto-debits, phone recharges, price hikes) and shows you how to s
 the ones you don't use. It's built for Indian banks, and your statement never leaves
 your device.
 
-![Version](https://img.shields.io/badge/version-0.1.0-ff4f00)
+![Version](https://img.shields.io/badge/version-1.0.0-ff4f00)
 ![Tests](https://img.shields.io/badge/tests-22%20passing-111214)
 ![PWA](https://img.shields.io/badge/PWA-installable-111214)
 ![Privacy](https://img.shields.io/badge/data-stays%20on%20device-111214)
 
+### [🌐 Open the website](https://dripcheck.sreeharisiju24.workers.dev) &nbsp;·&nbsp; [📱 Download the Android app](releases/dripcheck.apk) &nbsp;·&nbsp; [☕ Buy me a coffee](https://buymeacoffee.com/sreeharisiju)
+
 </div>
+
+## Get Dripcheck
+
+Dripcheck comes as a **website** and an **Android app**. Both do the same thing, both are
+free, and neither sends your statement anywhere.
+
+| | How to get it | Good for |
+|---|---|---|
+| 🌐 **Website** | Open **https://dripcheck.sreeharisiju24.workers.dev** in any browser | Any phone or computer, iPhone included. Use *Add to Home screen* to keep it like an app; it works offline after the first visit. |
+| 📱 **Android app** | Download [`releases/dripcheck.apk`](releases/dripcheck.apk) (about 4 MB), or tap **Download for Android** on the website | Sharing a statement straight from Gmail or Files (**Share → Dripcheck**). The app asks for **no permissions, not even internet access**. |
+
+**Installing the Android app:** open the downloaded `dripcheck.apk`. Android will ask you to
+allow installing apps from your browser or Files app; allow it once, then tap **Install**.
+Future versions install over the top and keep your settings.
+
+## How Dripcheck works
+
+1. **You give it a statement.** Download your bank statement (PDF or CSV, ideally the last
+   6–12 months) from netbanking, then open it in Dripcheck. Locked PDF e-statements work too:
+   Dripcheck asks for the password and only uses it to open the file on your device.
+2. **It reads every transaction on your device.** For a PDF, it reads the text of each page and
+   rebuilds the table of dates, descriptions and amounts. It then cleans up each description:
+   `UPI/P2M/…/Crunchyro/AIRTEL PA/MANDATE` becomes **Crunchyroll**, and
+   `ME DC SI 4160…NETFLIX.COM` becomes **Netflix**.
+3. **It looks for a rhythm.** Charges to the same merchant are grouped by amount and checked for
+   a steady cycle: weekly, monthly, quarterly, half-yearly or yearly. A ₹119 charge every month
+   is a subscription; three different amounts at a supermarket are not. It also spots price
+   rises (₹119 → ₹129) and subscriptions that have stopped.
+4. **It shows you the cost and how to stop it.** You see the yearly total, what renews in the
+   next 30 days, and for each subscription how to cancel it, based on how you pay: UPI AutoPay
+   (in GPay/PhonePe/Paytm), card standing instruction, NACH mandate, Apple or Google Play.
+   EMIs, SIPs and insurance are listed separately and kept out of the total.
+
+Nothing is uploaded at any step: there is no server, no account and no bank login. Close the
+page and the data is gone.
 
 <p align="center">
   <img src="docs/screenshots/desktop-landing.png" alt="Dripcheck landing page with a drop zone for a bank statement" width="100%" />
@@ -134,11 +171,16 @@ from email or Files straight into it (**Share → Dripcheck**) or use *Open with
 You need JDK 17 and the Android SDK (Android Studio installs both).
 
 ```bash
-npm run build && npx cap sync android
-cd android && ./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-debug.apk
-# or open it in Android Studio:
-npm run android
+npm run apk       # signed release build → releases/dripcheck.apk (needs the signing key, below)
+npm run android   # or open the project in Android Studio
+cd android && ./gradlew assembleDebug   # a debug build, no key needed
 ```
+
+**Signing key.** Release builds are signed with `android/dripcheck-release.jks`, described by
+`android/keystore.properties`. Both are git-ignored and must never be committed. Keep a backup:
+every future update has to be signed with the same key, or Android won't install it over the old
+version. After `npm run apk`, commit `releases/dripcheck.apk`; the website build
+(`npm run build`) copies it to `/dripcheck.apk` for download.
 
 App icons and splash screens come from `assets/` (`npx @capacitor/assets generate --android`).
 The share target lives in `android/app/src/main/java/app/dripcheck/ShareTargetPlugin.java`

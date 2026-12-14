@@ -1,14 +1,16 @@
 {
   "name": "dripcheck",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/copy-apk.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "android": "npm run build && npx cap sync android && npx cap open android"
+    "android": "npm run build:app && npx cap sync android && npx cap open android",
+    "build:app": "tsc -b && vite build",
+    "apk": "npm run build:app && npx cap sync android && cd android && ./gradlew assembleRelease && cp app/build/outputs/apk/release/app-release.apk ../releases/dripcheck.apk"
   },
   "dependencies": {
     "@capacitor/core": "^6.2.4",

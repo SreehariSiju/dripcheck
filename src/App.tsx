@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { parseStatement, type Txn } from './lib/statement';
 import { detectRecurring, summarise, type Recurring } from './lib/detect';
 import { cancelSteps, searchLink } from './lib/cancel';
@@ -153,7 +154,7 @@ export default function App() {
     return (
       <main>
         {picker}
-        <header className="bar band"><Logo /><a className="ghost" href="#how">How it works</a></header>
+        <header className="bar band"><Logo /><div className="row"><a className="ghost hideNarrow" href="#how">How it works</a><Coffee top /></div></header>
         <section className="hero band">
           <div className="pitch">
             <h1>Find every subscription quietly draining your account.</h1>
@@ -184,6 +185,23 @@ export default function App() {
             <li><b>Decide what stays.</b> See monthly and yearly cost, upcoming renewals and price hikes. Mark what to cancel and follow the steps for each one.</li>
           </ol>
         </section>
+        {!Capacitor.isNativePlatform() && (
+          <section className="band getit" id="get">
+            <h2>Use it on your phone</h2>
+            <div className="grid2">
+              <div className="card">
+                <h3>Android app</h3>
+                <p className="muted">Share a statement straight from Gmail or Files to Dripcheck. The app asks for no permissions, not even internet access.</p>
+                <a className="primary btn" href="dripcheck.apk" download>Download for Android</a>
+                <p className="muted small">APK, about 4 MB. Your phone will ask you to allow installing apps from your browser.</p>
+              </div>
+              <div className="card">
+                <h3>Or add this website to your home screen</h3>
+                <p className="muted">Works on any phone, iPhone included. In Chrome or Safari, open the browser menu and choose <b>Add to Home screen</b>. It then opens like an app and works offline.</p>
+              </div>
+            </div>
+          </section>
+        )}
         <section className="band faq">
           <h2>Good to know</h2>
           <div className="grid2">
@@ -365,7 +383,7 @@ function Scale({ subs, cancel, total }: { subs: Recurring[]; cancel: string[]; t
 
 const Logo = () => (
   <a className="logo" href="./" aria-label="Dripcheck home">
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden><path d="M16 3C12 9 8 14 8 19a8 8 0 0 0 16 0c0-5-4-10-8-16z" fill="var(--accent)" /><path d="M12.5 19.5a3.5 3.5 0 0 0 3.5 3.5" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>
+    <svg viewBox="104 70 304 396" width="22" height="29" aria-hidden><circle cx="256" cy="222" r="142" fill="var(--accent)" /><g fill="none" stroke="#141517" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round"><path d="M198 160h118M198 206h118" /><path d="M206 160h22c64 0 64 92 0 92h-26l84 76" /></g><path d="M256 388c-15 21-24 34-24 47a24 24 0 0 0 48 0c0-13-9-26-24-47z" fill="var(--accent)" /></svg>
     Dripcheck
   </a>
 );
@@ -394,9 +412,9 @@ function Gauge() {
 }
 
 /** A plain link: no Buy Me a Coffee widget or script, so the page still loads nothing from other sites. */
-const Coffee = ({ small }: { small?: boolean }) =>
+const Coffee = ({ small, top }: { small?: boolean; top?: boolean }) =>
   coffeeUrl ? (
-    <a className={small ? 'coffee small' : 'coffee'} href={coffeeUrl} target="_blank" rel="noopener noreferrer">
+    <a className={'coffee' + (small ? ' small' : '') + (top ? ' top' : '')} href={coffeeUrl} target="_blank" rel="noopener noreferrer">
       <CoffeeCup /> Buy me a coffee
     </a>
   ) : null;
