@@ -16,7 +16,7 @@ your device.
 ![PWA](https://img.shields.io/badge/PWA-installable-111214)
 ![Privacy](https://img.shields.io/badge/data-stays%20on%20device-111214)
 
-### [🌐 Open the website](https://dripcheck.sreeharisiju24.workers.dev) &nbsp;·&nbsp; [📱 Download the Android app](releases/dripcheck.apk) &nbsp;·&nbsp; [☕ Buy me a coffee](https://buymeacoffee.com/sreeharisiju)
+### [🌐 Open the website](https://dripcheck-app.pages.dev) &nbsp;·&nbsp; [📱 Download the Android app](releases/dripcheck.apk) &nbsp;·&nbsp; [☕ Buy me a coffee](https://buymeacoffee.com/sreeharisiju)
 
 </div>
 
@@ -27,7 +27,7 @@ free, and neither sends your statement anywhere.
 
 | | How to get it | Good for |
 |---|---|---|
-| 🌐 **Website** | Open **https://dripcheck.sreeharisiju24.workers.dev** in any browser | Any phone or computer, iPhone included. Use *Add to Home screen* to keep it like an app; it works offline after the first visit. |
+| 🌐 **Website** | Open **https://dripcheck-app.pages.dev** in any browser | Any phone or computer, iPhone included. Use *Add to Home screen* to keep it like an app; it works offline after the first visit. |
 | 📱 **Android app** | Download [`releases/dripcheck.apk`](releases/dripcheck.apk) (about 4 MB), or tap **Download for Android** on the website | Sharing a statement straight from Gmail or Files (**Share → Dripcheck**). The app asks for **no permissions, not even internet access**. |
 
 **Installing the Android app:** open the downloaded `dripcheck.apk`. Android will ask you to
@@ -199,11 +199,8 @@ from other sites.
 (`connect-src 'self'`), so the browser itself blocks any request to another site.
 Cloudflare Pages and Netlify both apply `_headers` automatically.
 
-**Cloudflare (free, works with a private repo):** the newer dashboard uses *Create app*
-(Workers with static assets, configured by `wrangler.jsonc`): import the GitHub repo, build
-command `npm run build`, deploy command `npx wrangler deploy`. The older
-**Cloudflare Pages** flow works too: Workers & Pages → Create →
-Pages → Connect to Git → pick this repo, then set
+**Live at https://dripcheck-app.pages.dev** on **Cloudflare Pages** (free, works with a
+private repo). The project is connected to this repo with these settings:
 
 | Setting | Value |
 |---|---|
@@ -211,6 +208,12 @@ Pages → Connect to Git → pick this repo, then set
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 | Environment variable | `NODE_VERSION` = `22` |
+
+In Cloudflare's newer dashboard, *Create application* makes a Worker instead (with a
+`…workers.dev` address). Pages is at
+`dash.cloudflare.com/<account id>/workers-and-pages/create/pages`.
+**Vercel** works too: import the repo and `vercel.json` sets the build and the same security
+headers (a test keeps the two in sync).
 
 Every push to `main` then redeploys the site.
 

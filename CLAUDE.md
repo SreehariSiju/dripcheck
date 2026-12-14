@@ -85,7 +85,8 @@ src/styles.css        Design tokens at top. Light/dark via light-dark().
    in the top bar, "Use it on your phone" section with APK download. Signed release APK in
    releases/dripcheck.apk (`npm run apk`; key in android/*.jks + keystore.properties, git-ignored,
    owner keeps the backup). `npm run build` copies the APK into dist/; `npm run build:app` doesn't.
-   Live: https://dripcheck.sreeharisiju24.workers.dev (Cloudflare Workers, builds from main).
+   Live: https://dripcheck-app.pages.dev (Cloudflare Pages, builds from main; old Workers deleted).
+   vercel.json kept as an alternative host (headers kept in sync with public/_headers by a test).
 1. **Real statements.** Ask the owner for his own exported CSVs (HDFC/SBI/ICICI/Axis/
    Kotak). Fix parsing gaps. Save *anonymised* fixtures under `src/lib/fixtures/` with
    tests. Never commit real account numbers or names.
@@ -100,7 +101,7 @@ src/styles.css        Design tokens at top. Light/dark via light-dark().
    statement from their email/files app. Test on a real phone.
 5. **Renewal reminders**: `@capacitor/local-notifications` on Android; `.ics` calendar
    export on web.
-6. **Deploy web**: Cloudflare Pages / Netlify / Vercel (static `dist/`). Add a domain,
+6. **Deploy web** (DONE: dripcheck-app.pages.dev). Later: a custom domain,
    Open Graph image, and a short privacy page that explains the on-device promise.
 7. **Monetisation** (after real users like it): free core; one-time Pro unlock
    (~₹199) for PDF/Excel import, reminders and multiple accounts. Google Play Billing
