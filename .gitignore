@@ -4,3 +4,8 @@ android/app/build
 .DS_Store
 *.tsbuildinfo
 private/
+
+# Android signing secrets
+*.jks
+*.keystore
+keystore.properties

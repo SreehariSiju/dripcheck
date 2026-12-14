@@ -81,6 +81,11 @@ src/styles.css        Design tokens at top. Light/dark via light-dark().
    SEND_MULTIPLE, VIEW for pdf/csv) + src/lib/share-target.ts, INTERNET permission removed,
    allowBackup=false. Debug APK builds with JDK 17 + SDK 34 (`cd android && ./gradlew assembleDebug`).
    NOT yet tested on a real phone (no KVM in the cloud container).
+   v1.0.0: new logo (₹ coin with a drop; public/icon.svg, assets/ → Android icons), coffee button
+   in the top bar, "Use it on your phone" section with APK download. Signed release APK in
+   releases/dripcheck.apk (`npm run apk`; key in android/*.jks + keystore.properties, git-ignored,
+   owner keeps the backup). `npm run build` copies the APK into dist/; `npm run build:app` doesn't.
+   Live: https://dripcheck.sreeharisiju24.workers.dev (Cloudflare Workers, builds from main).
 1. **Real statements.** Ask the owner for his own exported CSVs (HDFC/SBI/ICICI/Axis/
    Kotak). Fix parsing gaps. Save *anonymised* fixtures under `src/lib/fixtures/` with
    tests. Never commit real account numbers or names.
