@@ -383,7 +383,7 @@ function Scale({ subs, cancel, total }: { subs: Recurring[]; cancel: string[]; t
 
 const Logo = () => (
   <a className="logo" href="./" aria-label="Dripcheck home">
-    <svg viewBox="104 70 304 396" width="22" height="29" aria-hidden><circle cx="256" cy="222" r="142" fill="var(--accent)" /><g fill="none" stroke="#141517" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round"><path d="M198 160h118M198 206h118" /><path d="M206 160h22c64 0 64 92 0 92h-26l84 76" /></g><path d="M256 388c-15 21-24 34-24 47a24 24 0 0 0 48 0c0-13-9-26-24-47z" fill="var(--accent)" /></svg>
+    <svg viewBox="104 70 304 396" width="22" height="29" aria-hidden><defs><linearGradient id="dcGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe9a6" /><stop offset=".45" stopColor="#f2c14e" /><stop offset="1" stopColor="#b8860b" /></linearGradient></defs><circle cx="256" cy="222" r="142" fill="url(#dcGold)" /><g fill="none" stroke="#6b4a0c" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round"><path d="M198 160h118M198 206h118" /><path d="M206 160h22c64 0 64 92 0 92h-26l84 76" /></g><path d="M256 388c-15 21-24 34-24 47a24 24 0 0 0 48 0c0-13-9-26-24-47z" fill="url(#dcGold)" /></svg>
     Dripcheck
   </a>
 );
