@@ -99,6 +99,8 @@ hold the date, narration, withdrawal, deposit, amount and Dr/Cr, and understands
 Privacy is the product, not a feature.
 
 - Your statement is read **in your browser / on your phone**. It is never uploaded.
+- Fonts and libraries ship with the app, and a strict Content-Security-Policy stops the page
+  from contacting any other site. See [`privacy.html`](privacy.html).
 - There is **no server, no account, no bank login and no analytics**.
 - After the first visit, the app works **fully offline** (it is a PWA with a precached
   service worker).
@@ -135,8 +137,22 @@ npm run android       # build, sync and open in Android Studio
 
 ### Deploy the web app
 
-`npm run build` produces a plain static site in `dist/`. You can host it on any static
-host (Cloudflare Pages, Netlify, Vercel, GitHub Pages). No backend is needed.
+`npm run build` produces a plain static site in `dist/`: no backend is needed. It includes
+`privacy.html` and a `_headers` file with a strict Content-Security-Policy
+(`connect-src 'self'`), so the browser itself blocks any request to another site.
+Cloudflare Pages and Netlify both apply `_headers` automatically.
+
+**Cloudflare Pages (free, works with a private repo):** Workers & Pages → Create →
+Pages → Connect to Git → pick this repo, then set
+
+| Setting | Value |
+|---|---|
+| Framework preset | None |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Environment variable | `NODE_VERSION` = `22` |
+
+Every push to `main` then redeploys the site.
 
 ## How it works
 
@@ -172,7 +188,8 @@ Rebuild them with `python3 scripts/make-pdf-fixtures.py` (needs `reportlab`).
 - [ ] Excel (.xls/.xlsx) import
 - [ ] Android app with "Share → Dripcheck" from email or files
 - [ ] Renewal reminders (notifications on Android, `.ics` calendar export on web)
-- [ ] Public web release with a privacy page
+- [x] Privacy page, strict CSP, fonts bundled (no third-party requests)
+- [ ] Public web release
 
 ## Contributing
 

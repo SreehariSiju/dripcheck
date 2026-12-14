@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Privacy · Dripcheck</title>
+  <meta name="description" content="How Dripcheck handles your bank statement: it doesn't. Everything runs on your device." />
+  <meta name="theme-color" content="#e9eaec" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <script type="module" src="/src/privacy/main.ts"></script>
+</head>
+<body>
+  <main class="doc band">
+    <header class="bar">
+      <a class="logo" href="./"><img src="icon.svg" alt="" width="22" height="22" />Dripcheck</a>
+      <a class="ghost" href="./">Open the app</a>
+    </header>
+
+    <h1>Your statement never leaves your device.</h1>
+    <p class="lede">Dripcheck is built so that we can't see your money, not just so that we promise not to look. Here is exactly what happens.</p>
+
+    <h2>What happens to your statement</h2>
+    <ul>
+      <li>The file is read <b>inside your browser</b> (or inside the Android app). It is never uploaded: Dripcheck has no backend, so there is nowhere to upload it to.</li>
+      <li>Transactions are kept in memory only while the page is open. Close the tab or tap <i>Start over</i> and they are gone.</li>
+      <li>If your PDF is password-protected, the password is used once to open the file on your device. It is not saved or sent anywhere.</li>
+    </ul>
+
+    <h2>What is stored on your device</h2>
+    <p>Only two small lists, in your browser's local storage, so the app remembers your choices next time: the services you marked to cancel and the ones you hid. They contain merchant names, not amounts, dates or account details. Clearing your browser's site data removes them.</p>
+
+    <h2>What we don't do</h2>
+    <ul>
+      <li>No account, no sign-up, no bank login.</li>
+      <li>No analytics, tracking pixels, ads or third-party scripts.</li>
+      <li>No cookies.</li>
+      <li>No fonts, libraries or anything else loaded from other websites. Everything the app needs ships with it, which is also why it works offline once it has loaded.</li>
+    </ul>
+
+    <h2>You can check this yourself</h2>
+    <p>The site is served with a <b>Content-Security-Policy</b> that only lets the page talk to its own address (<code>connect-src 'self'</code>). Even if a bug tried to send your data somewhere, your browser would block it. Open your browser's developer tools, go to the Network tab, load a statement and watch: nothing is sent.</p>
+    <p>The only links that leave Dripcheck are the "search how to cancel" links next to each subscription. They open a web search for the service's name (for example "how to cancel Netflix subscription India") and only when you tap them. Nothing from your statement is included.</p>
+
+    <h2>The hosting provider</h2>
+    <p>Like any website, the company hosting Dripcheck receives standard web request details when you load the page (such as your IP address and browser type) and may keep server logs. Your statement is not part of any request, so it never reaches them.</p>
+
+    <p class="muted small">Last updated 14 December 2026.</p>
+  </main>
+</body>
+</html>
