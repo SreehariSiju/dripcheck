@@ -146,7 +146,7 @@ CSV ─► statement.ts ─► merchants.ts ─► detect.ts ─► App.tsx
 | File | Role |
 |---|---|
 | `src/lib/statement.ts` | CSV → transactions. Finds the header row and columns, and parses Indian dates and amounts. |
-| `src/lib/merchants.ts` | Turns raw narrations (`UPI/AUTOPAY/NETFLIX.COM/…`) into a merchant, and recognises well-known services. |
+| `src/lib/merchants.ts` | Turns raw narrations (`ME DC SI 416021XXXXXX4821 NETFLIX.COM MUMBAI`) into a merchant, and recognises well-known services. |
 | `src/lib/detect.ts` | Groups charges by merchant, clusters similar amounts (±15%, which also catches price changes) and fits a cadence. Unknown merchants need near-identical amounts and a steady rhythm, so shopping and transfers stay out. |
 | `src/lib/cancel.ts` | Picks the cancel steps that match the payment rail. |
 | `src/lib/sample.ts` | A deterministic, made-up sample statement for the demo and the tests. |
