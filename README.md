@@ -1,17 +1,180 @@
+<div align="center">
+
+<img src="public/icon.svg" alt="" width="72" height="72" />
+
 # Dripcheck
 
-Find every subscription quietly draining your account. Drop in a bank statement
-(CSV) and Dripcheck finds recurring charges — Netflix, UPI AutoPay mandates, card
-auto-debits, price hikes — and shows how to stop them. Built for Indian banks.
-Runs entirely on your device: no bank login, nothing uploaded.
+**Find every subscription quietly draining your account.**
+
+Drop in a bank statement. Dripcheck finds the recurring charges (Netflix, UPI AutoPay
+mandates, card auto-debits, phone recharges, price hikes) and shows you how to stop
+the ones you don't use. It's built for Indian banks, and your statement never leaves
+your device.
+
+![Version](https://img.shields.io/badge/version-0.1.0-ff4f00)
+![Tests](https://img.shields.io/badge/tests-13%20passing-111214)
+![PWA](https://img.shields.io/badge/PWA-installable-111214)
+![Privacy](https://img.shields.io/badge/data-stays%20on%20device-111214)
+
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/desktop-landing.png" alt="Dripcheck landing page with a drop zone for a bank statement" width="100%" />
+</p>
+
+---
+
+## Why
+
+Subscriptions are designed to be forgotten. A ₹129 charge here and a ₹649 renewal there
+add up to thousands of rupees a year, spread across UPI AutoPay, card mandates and app
+stores, so no single screen ever shows the total.
+
+Apps that track this for you mostly link to US banks and need your bank login. Dripcheck
+takes a different approach:
+
+- **India-first.** It reads Indian bank statement formats, UPI / NACH / card e-mandate
+  narrations, ₹ amounts with lakh commas, and Indian services such as JioHotstar, SonyLIV,
+  ZEE5, Swiggy One, Cult.fit, and Jio or Airtel recharges.
+- **Private by design.** No bank login, no account, no upload. Everything runs in your
+  browser or on your phone.
+
+## What it does
+
+| | |
+|---|---|
+| 🔁 **Finds recurring charges** | Weekly, monthly, quarterly, half-yearly and yearly, including services it has never heard of (if they repeat on a steady rhythm). |
+| 💸 **Totals the real cost** | Yearly and monthly spend on active subscriptions, with a spend bar showing where the money goes. |
+| 📅 **Shows what's coming** | Renewals due in the next 30 days, with the expected date and amount. |
+| 📈 **Flags price rises** | "Spotify ₹119 → ₹139": catches quiet price hikes on the same subscription. |
+| 🧾 **Keeps commitments apart** | EMIs, SIPs and insurance premiums are listed separately and are left out of the subscription total. |
+| ✂️ **Explains how to cancel** | Step-by-step instructions based on how you're paying: UPI AutoPay, card standing instruction, NACH mandate, Apple or Google Play. |
+| 🧮 **Shows what you'd save** | Mark the rows you want to cancel and see your yearly saving add up. |
+| 📤 **Exports** | Copy a plain-text summary, or export the list as CSV. |
+
+<table>
+  <tr>
+    <td width="68%"><img src="docs/screenshots/desktop-results.png" alt="Results: ₹57,320 a year across 8 subscriptions, renewals in the next 30 days, and a Spotify price rise" /></td>
+    <td width="32%"><img src="docs/screenshots/phone-results.png" alt="The same results on a 360px-wide phone screen" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Results on desktop (sample data)</sub></td>
+    <td align="center"><sub>Same screen on a 360px phone</sub></td>
+  </tr>
+</table>
+
+## How to use it
+
+1. **Download a statement.** In your bank's netbanking or app, open *Account statement*,
+   pick the **last 6–12 months** and download it as **CSV**. If your bank only offers Excel,
+   open the file and *Save as → CSV*.
+2. **Drop it in.** Open Dripcheck and drag the file onto the drop zone, or tap
+   **Choose file**. You can add several files (for example, one per account or one per
+   quarter), and they are merged.
+3. **Decide what stays.** Review the total, the upcoming renewals and the price rises.
+   Tap **Cancel** on anything you don't use to see how to stop it and how much you'd save.
+
+Don't have a statement handy? Click **Try a sample** to explore with made-up data.
+
+> **Tip:** more months give better results. A yearly renewal only shows up if the
+> statement covers at least two of its charges.
+
+### Supported files
+
+| Format | Status |
+|---|---|
+| CSV / TSV / TXT exports (HDFC-style and most Indian banks) | ✅ Supported |
+| Excel (.xls / .xlsx) | 🛠️ Planned. For now, save as CSV first |
+| PDF e-statements (including password-protected) | 🛠️ Planned |
+
+The parser skips the bank's preamble to find the header row, works out which columns
+hold the date, narration, withdrawal, deposit, amount and Dr/Cr, and understands
+`dd/mm/yy`, `dd-MMM-yyyy` and ISO dates, lakh-style commas and `Dr`/`Cr` suffixes.
+
+## Privacy
+
+Privacy is the product, not a feature.
+
+- Your statement is read **in your browser / on your phone**. It is never uploaded.
+- There is **no server, no account, no bank login and no analytics**.
+- After the first visit, the app works **fully offline** (it is a PWA with a precached
+  service worker).
+- Cancel instructions link to a web search rather than to made-up "cancel" URLs.
+
+## Run it locally
+
+You need [Node.js](https://nodejs.org/) 18 or newer.
 
 ```bash
+git clone https://github.com/SreehariSiju/dripcheck.git
+cd dripcheck
 npm install
-npm run dev     # open the printed URL, click "Try a sample"
-npm test
-npm run build   # static site in dist/, installable as a PWA
+npm run dev        # open the printed URL and click "Try a sample"
 ```
 
-Android: `npx cap add android` once (needs Android Studio), then `npm run android`.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the local dev server |
+| `npm test` | Run the detection and parsing tests (Vitest) |
+| `npm run build` | Type-check and build the static site into `dist/`, including the PWA service worker |
+| `npm run preview` | Serve the production build locally |
+| `npm run android` | Build, sync and open the Android project in Android Studio |
 
-See `CLAUDE.md` for architecture and roadmap.
+### Android
+
+Dripcheck wraps the same web code as an Android app with [Capacitor](https://capacitorjs.com/).
+You need Android Studio and JDK 17.
+
+```bash
+npx cap add android   # once
+npm run android       # build, sync and open in Android Studio
+```
+
+### Deploy the web app
+
+`npm run build` produces a plain static site in `dist/`. You can host it on any static
+host (Cloudflare Pages, Netlify, Vercel, GitHub Pages). No backend is needed.
+
+## How it works
+
+```
+CSV ─► statement.ts ─► merchants.ts ─► detect.ts ─► App.tsx
+       parse rows       clean narration   group, cluster    readout, renewals,
+       & columns        → merchant        & fit cadence     price rises, cancel steps
+```
+
+| File | Role |
+|---|---|
+| `src/lib/statement.ts` | CSV → transactions. Finds the header row and columns, and parses Indian dates and amounts. |
+| `src/lib/merchants.ts` | Turns raw narrations (`UPI/AUTOPAY/NETFLIX.COM/…`) into a merchant, and recognises well-known services. |
+| `src/lib/detect.ts` | Groups charges by merchant, clusters similar amounts (±15%, which also catches price changes) and fits a cadence. Unknown merchants need near-identical amounts and a steady rhythm, so shopping and transfers stay out. |
+| `src/lib/cancel.ts` | Picks the cancel steps that match the payment rail. |
+| `src/lib/sample.ts` | A deterministic, made-up sample statement for the demo and the tests. |
+| `src/App.tsx`, `src/styles.css` | The whole UI. Light and dark themes; works down to 360px wide. |
+
+Built with React, TypeScript, Vite, vite-plugin-pwa, Capacitor and Vitest.
+
+## Roadmap
+
+- [x] CSV import, recurring-charge detection, renewals, price rises, cancel guides
+- [x] Installable PWA that works offline
+- [ ] Tested against real (anonymised) statements from HDFC, SBI, ICICI, Axis and Kotak
+- [ ] Excel (.xls/.xlsx) import
+- [ ] PDF import, including password-protected e-statements
+- [ ] Android app with "Share → Dripcheck" from email or files
+- [ ] Renewal reminders (notifications on Android, `.ics` calendar export on web)
+- [ ] Public web release with a privacy page
+
+## Contributing
+
+Bug reports are very welcome, especially *"my bank's statement didn't parse"*.
+Please **never attach a real statement**. Instead, describe the bank and the column
+headers, or share a few rows with the names, account numbers and UPI IDs replaced.
+
+When fixing a parsing or detection bug, add a test for it in `src/lib/engine.test.ts`,
+and run `npm test && npm run build` before opening a pull request.
+
+## Disclaimer
+
+Dripcheck is not financial advice. Check with the provider before stopping an EMI, SIP
+or insurance premium, as stopping early can carry penalties or end your cover.
