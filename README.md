@@ -157,7 +157,10 @@ from other sites.
 (`connect-src 'self'`), so the browser itself blocks any request to another site.
 Cloudflare Pages and Netlify both apply `_headers` automatically.
 
-**Cloudflare Pages (free, works with a private repo):** Workers & Pages → Create →
+**Cloudflare (free, works with a private repo):** the newer dashboard uses *Create app*
+(Workers with static assets, configured by `wrangler.jsonc`): import the GitHub repo, build
+command `npm run build`, deploy command `npx wrangler deploy`. The older
+**Cloudflare Pages** flow works too: Workers & Pages → Create →
 Pages → Connect to Git → pick this repo, then set
 
 | Setting | Value |
