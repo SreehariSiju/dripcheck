@@ -23,9 +23,10 @@ export const KNOWN: Known[] = [
   { name: 'ZEE5', category: 'Streaming', match: /zee5|zee\s*5/ },
   { name: 'YouTube Premium', category: 'Streaming', match: /youtube|yt\s*premium|google\s*youtube/ },
   { name: 'Disney+', category: 'Streaming', match: /disney\s*plus|disneyplus/ },
+  { name: 'Crunchyroll', category: 'Streaming', match: /crunchy\s*r/ },
   { name: 'Spotify', category: 'Music', match: /spotify/ },
   { name: 'Apple', category: 'App store', match: /apple\.com|apple\s*services|itunes|apple\s*media/, via: 'apple' },
-  { name: 'Google Play', category: 'App store', match: /google\s*play|play\s*store|googleplay|google\s*\*/, via: 'google' },
+  { name: 'Google Play', category: 'App store', match: /google\s*play|google\s*pl\b|play\s*store|googleplay|google\s*\*/, via: 'google' },
   { name: 'Google One', category: 'Cloud storage', match: /google\s*one|google\s*storage/ },
   { name: 'iCloud', category: 'Cloud storage', match: /icloud/, via: 'apple' },
   { name: 'Microsoft 365', category: 'Software', match: /microsoft|msft|office\s*365|xbox/ },
@@ -60,7 +61,7 @@ export const KNOWN: Known[] = [
 const NOISE = [
   /\b(upi|imps|neft|rtgs|nach|ach|ecs|pos|ecom|vps|ipay|mb|ib|inb|bil|onl|dr|cr|txn|ref|tran|purchase|payment|paid|to|from|via|by|at|on|for|the|and|of|in)\b/g,
   /\b(si|mandate|autopay|auto\s*pay|recurring|standing\s*instruction|e-?mandate)\b/g,
-  /\b(pvt|private|ltd|limited|llp|inc|llc|india|technologies|technology|tech|digital|services|service|solutions|online|retail|com|www|in|co)\b/g,
+  /\b(pvt|private|ltd|limited|llp|inc|llc|india|indi|technologies|technology|tech|digital|services|service|solutions|online|retail|com|www|in|co)\b/g,
   /\b(hdfc|icici|sbi|axis|kotak|yes|idfc|pnb|bob|canara|indusind|federal|rbl|paytm|ybl|okaxis|okhdfcbank|okicici|oksbi|ibl|axl|apl|razorpay|rzp|payu|cashfree|billdesk|ccavenue|cc\s*avenue|juspay|pg)\b/g
 ];
 
@@ -76,11 +77,26 @@ export function cleanNarration(raw: string): string {
   return s.replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * The payee field of a slash-separated UPI narration, e.g. Axis and SBI:
+ * UPI/P2M/<ref>/<payee>/<note or payee's bank>/... The fields after the payee
+ * name the payee's bank (AIRTEL PAYMENTS BANK), which must not be read as the merchant.
+ */
+export function upiPayee(raw: string): string | null {
+  const m = raw.match(/^\s*UPI\/(?:P2[MA]|DR|CR)\/\d+\/([^/]+)\//i);
+  return m && m[1].trim() ? m[1].trim() : null;
+}
+
+const GATEWAY = /razorpay|rzp|payu|cashfree|billdesk|ccavenue|juspay|paytm|phonepe|bharatpe/i;
+
 export function identify(raw: string): { key: string; name: string; known?: Known } {
   const low = raw.toLowerCase();
-  const known = KNOWN.find(k => k.match.test(low));
+  const payee = upiPayee(raw);
+  // A payment gateway as payee says nothing about the merchant: look at the whole line.
+  const target = payee && !GATEWAY.test(payee) ? payee.toLowerCase() : low;
+  const known = KNOWN.find(k => k.match.test(target));
   if (known) return { key: 'k:' + known.name, name: known.name, known };
-  const cleaned = cleanNarration(raw);
+  const cleaned = cleanNarration(target === low ? raw : payee!);
   const words = cleaned.split(' ').filter(w => w.length > 1).slice(0, 3);
   const key = words.join(' ') || low.slice(0, 20);
   const name = words.length ? words.map(w => w[0].toUpperCase() + w.slice(1)).join(' ') : raw.slice(0, 24);

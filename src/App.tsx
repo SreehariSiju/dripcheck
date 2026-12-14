@@ -3,6 +3,7 @@ import { parseStatement, type Txn } from './lib/statement';
 import { detectRecurring, summarise, type Recurring } from './lib/detect';
 import { cancelSteps, searchLink } from './lib/cancel';
 import { sampleStatement } from './lib/sample';
+import { PdfPasswordError } from './lib/pdf';
 
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const money = (n: number) => inr.format(Math.round(n));
@@ -28,6 +29,8 @@ export default function App() {
   const [open, setOpen] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState<{ name: string; wrong: boolean; reply: (pw: string | null) => void } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => save('dc.cancel', cancel), [cancel]);
@@ -49,11 +52,10 @@ export default function App() {
       .sort((a, b) => a.next!.getTime() - b.next!.getTime());
   }, [subs, commitments]);
 
-  function ingest(texts: { name: string; text: string }[], sample = false) {
+  function ingest(texts: { name: string; text: string }[], sample = false, earlier: string[] = []) {
     const all: Txn[] = [];
-    const warn: string[] = [];
+    const warn: string[] = [...earlier];
     for (const f of texts) {
-      if (/^%PDF/.test(f.text) || /\.pdf$/i.test(f.name)) { warn.push(`${f.name}: PDF statements aren't supported yet. Download the CSV version from your bank.`); continue; }
       if (/\.xlsx?$/i.test(f.name)) { warn.push(`${f.name}: Excel files aren't supported yet. Open it and use File → Save as → CSV.`); continue; }
       const r = parseStatement(f.text);
       all.push(...r.txns);
@@ -74,10 +76,40 @@ export default function App() {
     if (unique.length) window.scrollTo({ top: 0 });
   }
 
+  const askPassword = (name: string, wrong: boolean) =>
+    new Promise<string | null>(reply => setAsk({ name, wrong, reply: pw => { setAsk(null); reply(pw); } }));
+
+  /** PDF → CSV text on the device. Locked e-statements ask for their password. */
+  async function readPdf(f: File): Promise<{ text: string } | { warn: string }> {
+    const { pdfToCSV } = await import('./lib/pdfjs-browser');
+    const data = await f.arrayBuffer();
+    let password: string | undefined;
+    for (;;) {
+      try {
+        const csv = await pdfToCSV(data, password);
+        return csv ? { text: csv } : { warn: `${f.name}: couldn't find a transactions table in this PDF. If it is a scanned image, download the CSV or Excel version instead.` };
+      } catch (e) {
+        if (!(e instanceof PdfPasswordError)) return { warn: `${f.name}: couldn't read this PDF.` };
+        const pw = await askPassword(f.name, e.wrong);
+        if (pw === null) return { warn: `${f.name}: skipped, no password entered.` };
+        password = pw;
+      }
+    }
+  }
+
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
-    const texts = await Promise.all([...files].map(async f => ({ name: f.name, text: await f.text() })));
-    ingest(texts);
+    setBusy(true);
+    const texts: { name: string; text: string }[] = [];
+    const warn: string[] = [];
+    for (const f of [...files]) {
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+        const r = await readPdf(f);
+        if ('text' in r) texts.push({ name: f.name, text: r.text }); else warn.push(r.warn);
+      } else texts.push({ name: f.name, text: await f.text() });
+    }
+    setBusy(false);
+    if (texts.length) ingest(texts, false, warn); else setWarnings(warn);
   }
 
   const toggle = (id: string) => setCancel(c => (c.includes(id) ? c.filter(x => x !== id) : [...c, id]));
@@ -104,7 +136,10 @@ export default function App() {
   }
 
   const picker = (
-    <input ref={fileRef} id="file" type="file" accept=".csv,.tsv,.txt,text/csv" multiple hidden onChange={e => { onFiles(e.target.files); e.target.value = ''; }} />
+    <>
+      <input ref={fileRef} id="file" type="file" accept=".csv,.tsv,.txt,.pdf,text/csv,application/pdf" multiple hidden onChange={e => { onFiles(e.target.files); e.target.value = ''; }} />
+      {ask && <PasswordPrompt key={ask.name + ask.wrong} {...ask} />}
+    </>
   );
 
   if (!txns) {
@@ -126,9 +161,9 @@ export default function App() {
           >
             <Gauge />
             <p className="dropTitle">Drop your statement here</p>
-            <p className="muted">CSV export from any Indian bank. Add several months at once for better results.</p>
+            <p className="muted">PDF or CSV statement from any Indian bank. Add several months at once for better results.</p>
             <div className="row">
-              <button className="primary" onClick={() => fileRef.current?.click()}>Choose file</button>
+              <button className="primary" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? 'Reading…' : 'Choose file'}</button>
               <button className="secondary" onClick={() => ingest([{ name: 'Sample statement', text: sampleStatement() }], true)}>Try a sample</button>
             </div>
             {warnings.map(w => <p key={w} className="warn">{w}</p>)}
@@ -137,7 +172,7 @@ export default function App() {
         <section className="band how" id="how">
           <h2>Three minutes from statement to savings</h2>
           <ol className="steps">
-            <li><b>Download a CSV statement.</b> In your bank's netbanking, open Account statement, pick the last 6–12 months and choose CSV (or Excel, then save as CSV).</li>
+            <li><b>Download your statement.</b> In your bank's netbanking, open Account statement, pick the last 6–12 months and download it as PDF or CSV. Password-protected e-statements work too.</li>
             <li><b>Drop it in.</b> Dripcheck reads dates, narrations and amounts, strips the UPI and card noise, and groups charges by merchant.</li>
             <li><b>Decide what stays.</b> See monthly and yearly cost, upcoming renewals and price hikes. Mark what to cancel and follow the steps for each one.</li>
           </ol>
@@ -147,7 +182,7 @@ export default function App() {
           <div className="grid2">
             <div><h3>What does it find?</h3><p>Charges that repeat on a steady rhythm: weekly, monthly, quarterly, half-yearly or yearly. Streaming, music, AI tools, cloud storage, gyms, phone recharges, plus EMIs, SIPs and insurance, which are kept apart from subscriptions.</p></div>
             <div><h3>Is my data safe?</h3><p>Everything runs in your browser or the app. The statement is read on your device and nothing is sent anywhere. Close the tab and it's gone.</p></div>
-            <div><h3>Which banks work?</h3><p>Any bank that exports CSV, including HDFC, ICICI, SBI, Axis and Kotak. PDF and Excel support is coming next.</p></div>
+            <div><h3>Which banks work?</h3><p>Any bank whose statement comes as a PDF with real text, or as CSV, including HDFC, ICICI, SBI, Axis and Kotak. Scanned PDFs don't work. Excel support is coming next.</p></div>
             <div><h3>Can it cancel for me?</h3><p>No app can safely do that for every service. Dripcheck tells you exactly where each charge is managed: the service itself, your UPI app's AutoPay list, your card's e-mandates or your app store.</p></div>
           </div>
         </section>
@@ -346,3 +381,22 @@ const Footer = () => (
     <span className="muted">Not financial advice. Check with the provider before stopping EMIs, SIPs or insurance.</span>
   </footer>
 );
+
+function PasswordPrompt({ name, wrong, reply }: { name: string; wrong: boolean; reply: (pw: string | null) => void }) {
+  const [pw, setPw] = useState('');
+  return (
+    <div className="scrim" role="dialog" aria-modal="true" aria-labelledby="pwTitle" onKeyDown={e => e.key === 'Escape' && reply(null)}>
+      <form className="sheet" onSubmit={e => { e.preventDefault(); if (pw) reply(pw); }}>
+        <h3 id="pwTitle">This statement is locked</h3>
+        <p className="muted small">{name}</p>
+        <p className="small">Banks lock e-statements with a password, often built from your name, date of birth, PAN or customer ID. The bank's statement email says which. It is only used to open the file here.</p>
+        <input type="password" autoFocus autoComplete="off" value={pw} onChange={e => setPw(e.target.value)} aria-label="PDF password" aria-invalid={wrong} placeholder="Password" />
+        {wrong && <p className="warn" role="alert">That password didn't open it. Try again.</p>}
+        <div className="row">
+          <button type="submit" className="primary" disabled={!pw}>Open</button>
+          <button type="button" className="ghost" onClick={() => reply(null)}>Skip this file</button>
+        </div>
+      </form>
+    </div>
+  );
+}

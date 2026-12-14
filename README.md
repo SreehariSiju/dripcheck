@@ -6,13 +6,13 @@
 
 **Find every subscription quietly draining your account.**
 
-Drop in a bank statement. Dripcheck finds the recurring charges (Netflix, UPI AutoPay
+Drop in a bank statement (PDF or CSV). Dripcheck finds the recurring charges (Netflix, UPI AutoPay
 mandates, card auto-debits, phone recharges, price hikes) and shows you how to stop
 the ones you don't use. It's built for Indian banks, and your statement never leaves
 your device.
 
 ![Version](https://img.shields.io/badge/version-0.1.0-ff4f00)
-![Tests](https://img.shields.io/badge/tests-13%20passing-111214)
+![Tests](https://img.shields.io/badge/tests-22%20passing-111214)
 ![PWA](https://img.shields.io/badge/PWA-installable-111214)
 ![Privacy](https://img.shields.io/badge/data-stays%20on%20device-111214)
 
@@ -66,8 +66,8 @@ takes a different approach:
 ## How to use it
 
 1. **Download a statement.** In your bank's netbanking or app, open *Account statement*,
-   pick the **last 6–12 months** and download it as **CSV**. If your bank only offers Excel,
-   open the file and *Save as → CSV*.
+   pick the **last 6–12 months** and download it as **PDF** or **CSV**. Password-protected
+   e-statements are fine: Dripcheck asks for the password and only uses it to open the file.
 2. **Drop it in.** Open Dripcheck and drag the file onto the drop zone, or tap
    **Choose file**. You can add several files (for example, one per account or one per
    quarter), and they are merged.
@@ -83,11 +83,14 @@ Don't have a statement handy? Click **Try a sample** to explore with made-up dat
 
 | Format | Status |
 |---|---|
+| PDF e-statements, including password-protected ones (tested on Axis Bank) | ✅ Supported |
 | CSV / TSV / TXT exports (HDFC-style and most Indian banks) | ✅ Supported |
 | Excel (.xls / .xlsx) | 🛠️ Planned. For now, save as CSV first |
-| PDF e-statements (including password-protected) | 🛠️ Planned |
+| Scanned (image-only) PDFs | ❌ Not supported: there is no text to read |
 
-The parser skips the bank's preamble to find the header row, works out which columns
+For PDFs, Dripcheck reads the text with [pdf.js](https://mozilla.github.io/pdf.js/) and
+rebuilds the table from where each piece of text sits on the page. It handles narrations
+that wrap above the date (Axis) or below it (HDFC). The CSV parser then skips the bank's preamble to find the header row, works out which columns
 hold the date, narration, withdrawal, deposit, amount and Dr/Cr, and understands
 `dd/mm/yy`, `dd-MMM-yyyy` and ISO dates, lakh-style commas and `Dr`/`Cr` suffixes.
 
@@ -138,29 +141,35 @@ host (Cloudflare Pages, Netlify, Vercel, GitHub Pages). No backend is needed.
 ## How it works
 
 ```
-CSV ─► statement.ts ─► merchants.ts ─► detect.ts ─► App.tsx
-       parse rows       clean narration   group, cluster    readout, renewals,
-       & columns        → merchant        & fit cadence     price rises, cancel steps
+PDF ─► pdf.ts ─┐
+               ├─► statement.ts ─► merchants.ts ─► detect.ts ─► App.tsx
+CSV ───────────┘    parse rows       clean narration   group, cluster    readout, renewals,
+                    & columns        → merchant        & fit cadence     price rises, cancel steps
 ```
 
 | File | Role |
 |---|---|
+| `src/lib/pdf.ts` | PDF → CSV. Groups positioned text into lines and rows, finds the header and money columns, and skips balances, totals and footers. pdf.js is loaded only when a PDF is opened. |
 | `src/lib/statement.ts` | CSV → transactions. Finds the header row and columns, and parses Indian dates and amounts. |
-| `src/lib/merchants.ts` | Turns raw narrations (`ME DC SI 416021XXXXXX4821 NETFLIX.COM MUMBAI`) into a merchant, and recognises well-known services. |
-| `src/lib/detect.ts` | Groups charges by merchant, clusters similar amounts (±15%, which also catches price changes) and fits a cadence. Unknown merchants need near-identical amounts and a steady rhythm, so shopping and transfers stay out. |
+| `src/lib/merchants.ts` | Turns raw narrations (`ME DC SI 416021XXXXXX4821 NETFLIX.COM MUMBAI`) into a merchant, and recognises well-known services. For `UPI/P2M/<ref>/<payee>/…` narrations it reads the payee, not the payee's bank. |
+| `src/lib/detect.ts` | Groups charges by merchant, clusters similar amounts (±15%, which also catches price changes) and fits a cadence. Unknown merchants need near-identical amounts and a steady rhythm, so shopping and transfers stay out. Apple and Google Play can hold several subscriptions each; ₹1–2 mandate checks are ignored. |
 | `src/lib/cancel.ts` | Picks the cancel steps that match the payment rail. |
 | `src/lib/sample.ts` | A deterministic, made-up sample statement for the demo and the tests. |
 | `src/App.tsx`, `src/styles.css` | The whole UI. Light and dark themes; works down to 360px wide. |
 
-Built with React, TypeScript, Vite, vite-plugin-pwa, Capacitor and Vitest.
+Built with React, TypeScript, Vite, pdf.js, vite-plugin-pwa, Capacitor and Vitest.
+
+The PDF tests use made-up statements in `src/lib/fixtures/` that copy real bank layouts.
+Rebuild them with `python3 scripts/make-pdf-fixtures.py` (needs `reportlab`).
 
 ## Roadmap
 
 - [x] CSV import, recurring-charge detection, renewals, price rises, cancel guides
 - [x] Installable PWA that works offline
-- [ ] Tested against real (anonymised) statements from HDFC, SBI, ICICI, Axis and Kotak
+- [x] PDF import, including password-protected e-statements
+- [x] Tested against a real Axis Bank statement
+- [ ] More real (anonymised) statements: HDFC, SBI, ICICI, Kotak
 - [ ] Excel (.xls/.xlsx) import
-- [ ] PDF import, including password-protected e-statements
 - [ ] Android app with "Share → Dripcheck" from email or files
 - [ ] Renewal reminders (notifications on Android, `.ics` calendar export on web)
 - [ ] Public web release with a privacy page
