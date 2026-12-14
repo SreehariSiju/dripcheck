@@ -136,6 +136,14 @@ button:disabled { opacity: .55; cursor: default; }
   .detail { padding: 4px 14px 14px; }
 }
 
+/* Buy me a coffee: a plain outbound link */
+.support { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; background: var(--panel); border-radius: 18px; padding: 20px 22px; margin-block: 28px 36px; }
+.support p { margin: 0; max-width: 56ch; }
+.coffee { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.coffee:hover { filter: brightness(1.15); }
+.coffee.small { min-height: 0; padding: 0; background: none; color: var(--accentInk); font-weight: 400; gap: 4px; }
+.coffee.small svg { width: 15px; height: 15px; }
+
 /* Privacy page */
 .doc { padding-bottom: 64px; }
 .doc > * { max-width: 680px; }

@@ -128,12 +128,27 @@ npm run dev        # open the printed URL and click "Try a sample"
 ### Android
 
 Dripcheck wraps the same web code as an Android app with [Capacitor](https://capacitorjs.com/).
-You need Android Studio and JDK 17.
+The app asks for **no permissions, not even internet access**. People can share a statement
+from email or Files straight into it (**Share → Dripcheck**) or use *Open with → Dripcheck*.
+
+You need JDK 17 and the Android SDK (Android Studio installs both).
 
 ```bash
-npx cap add android   # once
-npm run android       # build, sync and open in Android Studio
+npm run build && npx cap sync android
+cd android && ./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-debug.apk
+# or open it in Android Studio:
+npm run android
 ```
+
+App icons and splash screens come from `assets/` (`npx @capacitor/assets generate --android`).
+The share target lives in `android/app/src/main/java/app/dripcheck/ShareTargetPlugin.java`
+and `src/lib/share-target.ts`.
+
+### Buy me a coffee
+
+Set your username in `src/config.ts` (`COFFEE_USERNAME`). Until then the coffee buttons are
+hidden. It is a plain link, not the Buy Me a Coffee widget, so the app still loads nothing
+from other sites.
 
 ### Deploy the web app
 
@@ -186,7 +201,8 @@ Rebuild them with `python3 scripts/make-pdf-fixtures.py` (needs `reportlab`).
 - [x] Tested against a real Axis Bank statement
 - [ ] More real (anonymised) statements: HDFC, SBI, ICICI, Kotak
 - [ ] Excel (.xls/.xlsx) import
-- [ ] Android app with "Share → Dripcheck" from email or files
+- [x] Android app with "Share → Dripcheck" from email or files (needs a real-phone test)
+- [ ] Signed release build and Play Store listing
 - [ ] Renewal reminders (notifications on Android, `.ics` calendar export on web)
 - [x] Privacy page, strict CSP, fonts bundled (no third-party requests)
 - [ ] Public web release

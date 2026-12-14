@@ -76,6 +76,11 @@ src/styles.css        Design tokens at top. Light/dark via light-dark().
    ₹1–2 mandate checks ignored, unknown merchants need ≥3 charges unless cycle > 150 days.
    Also done: Geist bundled via @fontsource (no Google Fonts), privacy.html (second Vite
    entry), public/_headers with strict CSP (connect-src 'self'), also used by `npm run preview`.
+   Also done: Buy me a coffee (src/config.ts, hidden until COFFEE_USERNAME is set; plain link).
+   Android platform added: icons/splash from assets/, ShareTargetPlugin.java (SEND,
+   SEND_MULTIPLE, VIEW for pdf/csv) + src/lib/share-target.ts, INTERNET permission removed,
+   allowBackup=false. Debug APK builds with JDK 17 + SDK 34 (`cd android && ./gradlew assembleDebug`).
+   NOT yet tested on a real phone (no KVM in the cloud container).
 1. **Real statements.** Ask the owner for his own exported CSVs (HDFC/SBI/ICICI/Axis/
    Kotak). Fix parsing gaps. Save *anonymised* fixtures under `src/lib/fixtures/` with
    tests. Never commit real account numbers or names.

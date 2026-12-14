@@ -4,6 +4,8 @@ import { detectRecurring, summarise, type Recurring } from './lib/detect';
 import { cancelSteps, searchLink } from './lib/cancel';
 import { sampleStatement } from './lib/sample';
 import { PdfPasswordError } from './lib/pdf';
+import { coffeeUrl } from './config';
+import { listenForSharedFiles } from './lib/share-target';
 
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const money = (n: number) => inr.format(Math.round(n));
@@ -97,8 +99,13 @@ export default function App() {
     }
   }
 
-  async function onFiles(files: FileList | null) {
-    if (!files?.length) return;
+  // Android: "Share → Dripcheck" from email or Files.
+  const onFilesRef = useRef(onFiles);
+  onFilesRef.current = onFiles;
+  useEffect(() => listenForSharedFiles(files => onFilesRef.current(files)), []);
+
+  async function onFiles(files: FileList | File[] | null) {
+    if (!files || !files.length) return;
     setBusy(true);
     const texts: { name: string; text: string }[] = [];
     const warn: string[] = [];
@@ -260,6 +267,17 @@ export default function App() {
         {stopped.length > 0 && <><h2>Stopped</h2><p className="muted">These used to charge you but haven't recently. Worth a check that they're really cancelled.</p><Rows items={stopped} {...{ open, setOpen, cancel, toggle, hide }} commit /></>}
         {hidden.length > 0 && <button className="ghost" onClick={() => setHidden([])}>Show {hidden.length} hidden</button>}
       </section>
+      {coffeeUrl && (
+        <section className="band">
+          <div className="support">
+            <div>
+              <h3>Free, no ads, no tracking</h3>
+              <p className="muted">Dripcheck is made by one person and stays free. If it helped you find money, you can say thanks with a coffee.</p>
+            </div>
+            <Coffee />
+          </div>
+        </section>
+      )}
       <Footer />
     </main>
   );
@@ -375,9 +393,23 @@ function Gauge() {
   );
 }
 
+/** A plain link: no Buy Me a Coffee widget or script, so the page still loads nothing from other sites. */
+const Coffee = ({ small }: { small?: boolean }) =>
+  coffeeUrl ? (
+    <a className={small ? 'coffee small' : 'coffee'} href={coffeeUrl} target="_blank" rel="noopener noreferrer">
+      <CoffeeCup /> Buy me a coffee
+    </a>
+  ) : null;
+
+const CoffeeCup = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z" /><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17" /><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3" />
+  </svg>
+);
+
 const Footer = () => (
   <footer className="band foot">
-    <span>Dripcheck · runs entirely on your device · <a href="privacy.html">Privacy</a></span>
+    <span>Dripcheck · runs entirely on your device · <a href="privacy.html">Privacy</a>{coffeeUrl && <> · <Coffee small /></>}</span>
     <span className="muted">Not financial advice. Check with the provider before stopping EMIs, SIPs or insurance.</span>
   </footer>
 );
